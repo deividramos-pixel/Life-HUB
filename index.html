@@ -3,249 +3,97 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Registro Diário</title>
+<title>Gestão de Ads — Life Hub</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
   :root{
-    --paper:#F3EFE6;
-    --panel:#FBF8F1;
-    --ink:#1C2522;
-    --ink-soft:#5A655E;
-    --rule:#DDD6C7;
-    --rule-soft:#E8E2D5;
-    --pine:#2F6B4F;
-    --slate:#3C5A78;
-    --ochre:#C07A2B;
-    --clay:#A23B2D;
-    --teal:#2A7E7B;
-    --plum:#6B4A6E;
-    --pos:#2F6B4F;
-    --neg:#A23B2D;
+    --paper:#F3EFE6; --panel:#FBF8F1; --ink:#1C2522; --ink-soft:#5A655E;
+    --rule:#DDD6C7; --rule-soft:#E8E2D5;
+    --c1:#2563A8; --c2:#C97A1E; --c3:#9C3B5E; --c4:#2A7E7B; --c5:#6B4A6E; --c6:#8A6D3B;
+    --pos:#2F6B4F; --neg:#A23B2D;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html{-webkit-text-size-adjust:100%}
-  body{
-    background:var(--paper);
-    color:var(--ink);
-    font-family:"IBM Plex Sans",system-ui,sans-serif;
-    line-height:1.5;
-    padding:clamp(20px,5vw,64px) clamp(16px,5vw,64px) 64px;
-    max-width:1200px;
-    margin:0 auto;
-  }
-  /* ---- header / logbook stamp ---- */
-  header{margin-bottom:clamp(28px,5vw,52px)}
-  .eyebrow{
-    font-family:"IBM Plex Mono",monospace;
-    font-size:12px;
-    letter-spacing:.22em;
-    text-transform:uppercase;
-    color:var(--ink-soft);
-    margin-bottom:12px;
-  }
-  h1{
-    font-family:"Fraunces",serif;
-    font-weight:500;
-    font-size:clamp(32px,6vw,56px);
-    line-height:1.02;
-    letter-spacing:-.01em;
-    max-width:18ch;
-  }
-  .stamp{
-    margin-top:22px;
-    display:flex;
-    align-items:baseline;
-    gap:14px;
-    flex-wrap:wrap;
-    border-top:1px solid var(--ink);
-    padding-top:14px;
-  }
-  .stamp .label{
-    font-family:"IBM Plex Mono",monospace;
-    font-size:11px;
-    letter-spacing:.18em;
-    text-transform:uppercase;
-    color:var(--ink-soft);
-  }
-  .stamp .date{
-    font-family:"IBM Plex Mono",monospace;
-    font-size:clamp(18px,3vw,24px);
-    font-weight:500;
-    letter-spacing:.01em;
-  }
-  .stamp .count{
-    margin-left:auto;
-    font-family:"IBM Plex Mono",monospace;
-    font-size:11px;
-    letter-spacing:.14em;
-    text-transform:uppercase;
-    color:var(--ink-soft);
-  }
-  /* ---- section label ---- */
-  .section-label{
-    font-family:"IBM Plex Mono",monospace;
-    font-size:11px;
-    letter-spacing:.2em;
-    text-transform:uppercase;
-    color:var(--ink-soft);
-    margin:clamp(32px,5vw,48px) 0 18px;
-    display:flex;
-    align-items:center;
-    gap:14px;
-  }
-  .section-label::after{
-    content:"";
-    flex:1;
-    height:1px;
-    background:var(--rule);
-  }
-  /* ---- current reading row ---- */
-  .readings{
-    display:grid;
-    grid-template-columns:repeat(auto-fill,minmax(190px,1fr));
-    gap:1px;
-    background:var(--rule);
-    border:1px solid var(--rule);
-    border-radius:10px;
-    overflow:hidden;
-  }
-  .reading{
-    background:var(--panel);
-    padding:20px 22px;
-  }
-  .reading .name{
-    font-size:13px;
-    color:var(--ink-soft);
-    text-transform:lowercase;
-    letter-spacing:.01em;
-    margin-bottom:10px;
-    white-space:nowrap;
-    overflow:hidden;
-    text-overflow:ellipsis;
-  }
-  .reading .value{
-    font-family:"IBM Plex Mono",monospace;
-    font-size:30px;
-    font-weight:500;
-    letter-spacing:-.01em;
-    line-height:1;
-  }
-  .reading .delta{
-    font-family:"IBM Plex Mono",monospace;
-    font-size:13px;
-    margin-top:10px;
-    display:inline-flex;
-    align-items:center;
-    gap:5px;
-  }
-  .delta.pos{color:var(--pos)}
-  .delta.neg{color:var(--neg)}
-  .delta.flat{color:var(--ink-soft)}
-  /* ---- small multiples ---- */
-  .grid{
-    display:grid;
-    grid-template-columns:repeat(auto-fill,minmax(320px,1fr));
-    gap:18px;
-  }
-  .card{
-    background:var(--panel);
-    border:1px solid var(--rule);
-    border-radius:12px;
-    padding:20px 20px 12px;
-  }
-  .card .head{
-    display:flex;
-    align-items:baseline;
-    justify-content:space-between;
-    gap:12px;
-    margin-bottom:4px;
-  }
-  .card .title{
-    font-family:"Fraunces",serif;
-    font-weight:500;
-    font-size:19px;
-    letter-spacing:-.005em;
-  }
-  .card .latest{
-    font-family:"IBM Plex Mono",monospace;
-    font-size:15px;
-    color:var(--ink-soft);
-  }
-  .chart-wrap{position:relative;height:150px;margin-top:8px}
-  /* ---- insight ---- */
-  .insight{
-    background:var(--ink);
-    color:var(--paper);
-    border-radius:12px;
-    padding:26px 28px;
-    margin-top:18px;
-  }
-  .insight .tag{
-    font-family:"IBM Plex Mono",monospace;
-    font-size:11px;
-    letter-spacing:.2em;
-    text-transform:uppercase;
-    opacity:.6;
-    margin-bottom:12px;
-  }
-  .insight p{
-    font-family:"Fraunces",serif;
-    font-size:20px;
-    line-height:1.45;
-    max-width:62ch;
-  }
-  /* ---- footer ---- */
-  footer{
-    margin-top:48px;
-    padding-top:18px;
-    border-top:1px solid var(--rule);
-    font-family:"IBM Plex Mono",monospace;
-    font-size:11px;
-    letter-spacing:.06em;
-    color:var(--ink-soft);
-    display:flex;
-    justify-content:space-between;
-    gap:16px;
-    flex-wrap:wrap;
-  }
-  /* ---- states ---- */
-  .notice{
-    background:var(--panel);
-    border:1px solid var(--rule);
-    border-radius:12px;
-    padding:24px;
-    font-size:14px;
-    color:var(--ink-soft);
-  }
+  body{background:var(--paper);color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif;line-height:1.5;padding:clamp(20px,5vw,56px) clamp(16px,5vw,56px) 64px;max-width:1280px;margin:0 auto}
+  .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:12px}
+  h1{font-family:"Fraunces",serif;font-weight:500;font-size:clamp(30px,5.5vw,52px);line-height:1.02;letter-spacing:-.01em}
+  .stamp{margin-top:20px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;border-top:1px solid var(--ink);padding-top:14px}
+  .stamp .label{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft)}
+  .stamp .date{font-family:"IBM Plex Mono",monospace;font-size:clamp(16px,3vw,22px);font-weight:500}
+  .stamp .count{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
+
+  /* period controls */
+  .controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:20px}
+  .controls .lbl{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft)}
+  .range{display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap}
+  .range input[type=date]{font-family:"IBM Plex Mono",monospace;font-size:12px;padding:6px 9px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink)}
+  .range .sep{color:var(--ink-soft);font-family:"IBM Plex Mono",monospace}
+  .chip{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.04em;padding:7px 14px;border:1px solid var(--rule);border-radius:999px;background:var(--panel);color:var(--ink-soft);cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:all .15s}
+  .chip:hover{border-color:var(--ink-soft)}
+  .chip.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .chip .dot{width:9px;height:9px;border-radius:50%}
+  .clear{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--ink-soft);background:none;border:none;cursor:pointer;text-decoration:underline;padding:4px}
+
+  .section-label{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-soft);margin:clamp(28px,5vw,40px) 0 16px;display:flex;align-items:center;gap:14px}
+  .section-label::after{content:"";flex:1;height:1px;background:var(--rule)}
+
+  .hero{background:var(--ink);color:var(--paper);border-radius:14px;padding:clamp(22px,4vw,32px);display:grid;grid-template-columns:1fr 1.4fr;gap:28px;align-items:center;margin-top:22px}
+  .hero .big .k{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;opacity:.6;margin-bottom:10px}
+  .hero .big .v{font-family:"IBM Plex Mono",monospace;font-size:clamp(28px,5vw,42px);font-weight:500;letter-spacing:-.01em;line-height:1}
+  .hero .big .sub{font-family:"IBM Plex Mono",monospace;font-size:13px;opacity:.7;margin-top:10px}
+  .hero .chart{position:relative;height:120px}
+  @media (max-width:680px){.hero{grid-template-columns:1fr;gap:18px}}
+
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:10px;overflow:hidden;margin-top:18px}
+  .kpi{background:var(--panel);padding:18px 20px}
+  .kpi .name{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft);margin-bottom:10px}
+  .dot{width:10px;height:10px;border-radius:50%;flex:none}
+  .kpi .value{font-family:"IBM Plex Mono",monospace;font-size:24px;font-weight:500}
+  .kpi .delta{font-family:"IBM Plex Mono",monospace;font-size:12px;margin-top:8px;display:inline-flex;gap:5px}
+  .delta.pos{color:var(--pos)} .delta.neg{color:var(--neg)} .delta.flat{color:var(--ink-soft)}
+
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px}
+  .card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:20px 20px 12px}
+  .card .head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:4px}
+  .card .title{font-family:"Fraunces",serif;font-weight:500;font-size:19px}
+  .card .latest{font-family:"IBM Plex Mono",monospace;font-size:14px;color:var(--ink-soft)}
+  .chart-wrap{position:relative;height:160px;margin-top:8px}
+
+  footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--rule);font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--ink-soft);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .notice{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:24px;font-size:14px;color:var(--ink-soft)}
   .notice strong{color:var(--ink);font-weight:600}
-  /* ---- entrance ---- */
   .fade{opacity:0;transform:translateY(10px);animation:rise .5s ease forwards}
   @keyframes rise{to{opacity:1;transform:none}}
-  @media (prefers-reduced-motion:reduce){
-    .fade{animation:none;opacity:1;transform:none}
-  }
-  @media (max-width:520px){
-    .reading .value{font-size:26px}
-  }
+  @media (prefers-reduced-motion:reduce){.fade{animation:none;opacity:1;transform:none}}
 </style>
 </head>
 <body>
 <header class="fade">
-  <div class="eyebrow">registro diário</div>
-  <h1 id="title">Painel de indicadores</h1>
+  <div class="eyebrow">gestão de ads</div>
+  <h1 id="title">Life Hub</h1>
   <div class="stamp">
     <span class="label">última leitura</span>
     <span class="date" id="lastDate">—</span>
     <span class="count" id="span">—</span>
   </div>
+  <div class="controls" id="controls" style="display:none">
+    <span class="lbl">período</span>
+    <span class="chip" data-days="7">7 dias</span>
+    <span class="chip" data-days="14">14 dias</span>
+    <span class="chip" data-days="30">30 dias</span>
+    <span class="chip" data-days="all">tudo</span>
+    <span class="range">
+      <input type="date" id="from"><span class="sep">→</span><input type="date" id="to">
+      <button class="clear" id="clearRange">limpar</button>
+    </span>
+  </div>
 </header>
 
-<main id="app">
-  <div class="notice">Carregando dados…</div>
-</main>
+<main id="app"><div class="notice">Carregando dados…</div></main>
 
 <footer class="fade">
   <span id="source">fonte: planilha → n8n → data.json</span>
@@ -253,140 +101,146 @@
 </footer>
 
 <script>
-// ---------- sample data (used if data.json is absent, e.g. local preview) ----------
 const SAMPLE = {
-  updated: new Date().toISOString(),
-  title: "Painel de indicadores",
-  history: [
-    { date:"2026-06-20", vendas:1180, visitas:312, "conversão (%)":3.4 },
-    { date:"2026-06-21", vendas:1320, visitas:358, "conversão (%)":3.7 },
-    { date:"2026-06-22", vendas:990,  visitas:280, "conversão (%)":3.5 },
-    { date:"2026-06-23", vendas:1450, visitas:402, "conversão (%)":3.6 },
-    { date:"2026-06-24", vendas:1610, visitas:445, "conversão (%)":3.6 },
-    { date:"2026-06-25", vendas:1530, visitas:430, "conversão (%)":3.6 },
-    { date:"2026-06-26", vendas:1820, visitas:521, "conversão (%)":3.5 }
-  ],
-  insight: null
+  updated:new Date().toISOString(), title:"Gestão de Ads — Life Hub",
+  channels:["Meta Ads","Google Ads","PMAX","Search","Outras"],
+  brands:["Dog Life","Pet Life","CatLife"],
+  history:[
+    {date:"2026-06-23",values:{"Meta Ads":{"Dog Life":4201.85,"Pet Life":1293.89,"CatLife":1000.85},"Google Ads":{"Dog Life":5939.91,"Pet Life":4441.56,"CatLife":502.84},"PMAX":{"Dog Life":3573.28,"Pet Life":3185.85,"CatLife":5.24},"Search":{"Dog Life":2073.98,"Pet Life":1255.71,"CatLife":497.60},"Outras":{"Dog Life":291.65,"Pet Life":96.70,"CatLife":null}}},
+    {date:"2026-06-24",values:{"Meta Ads":{"Dog Life":3392.40,"Pet Life":1252.43,"CatLife":891.26},"Google Ads":{"Dog Life":3560.52,"Pet Life":3893.26,"CatLife":450.38},"PMAX":{"Dog Life":3115.59,"Pet Life":2348.92,"CatLife":5.82},"Search":{"Dog Life":1791.28,"Pet Life":1211.60,"CatLife":450.38},"Outras":{"Dog Life":299.88,"Pet Life":76.58,"CatLife":null}}},
+    {date:"2026-06-25",values:{"Meta Ads":{"Dog Life":3286.40,"Pet Life":1312.64,"CatLife":1035.19},"Google Ads":{"Dog Life":4687.30,"Pet Life":3893.26,"CatLife":409.74},"PMAX":{"Dog Life":2668.31,"Pet Life":2753.71,"CatLife":1.67},"Search":{"Dog Life":1786.05,"Pet Life":1139.55,"CatLife":408.07},"Outras":{"Dog Life":232.94,"Pet Life":91.33,"CatLife":null}}}
+  ]
 };
 
-const PALETTE = ["#2F6B4F","#3C5A78","#C07A2B","#A23B2D","#2A7E7B","#6B4A6E"];
+const fmtBRL = n => n==null||isNaN(n) ? "—" : n.toLocaleString("pt-BR",{style:"currency",currency:"BRL",minimumFractionDigits:0,maximumFractionDigits:0});
+const fmtBRLfull = n => n==null||isNaN(n) ? "—" : n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const fmtDateLong = iso => { const [y,m,d]=iso.split("-").map(Number); const me=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"]; return `${d} ${me[m-1]} ${y}`; };
+const shortDate = iso => { const [,m,d]=iso.split("-"); return `${d}/${m}`; };
 
-const fmtNum = n => {
-  if (n == null || isNaN(n)) return "—";
-  const abs = Math.abs(n);
-  if (Number.isInteger(n)) return n.toLocaleString("pt-BR");
-  return n.toLocaleString("pt-BR",{minimumFractionDigits:abs<10?2:1,maximumFractionDigits:2});
-};
-const fmtDateLong = iso => {
-  const [y,m,d] = iso.split("-").map(Number);
-  const meses = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
-  return `${d} ${meses[m-1]} ${y}`;
-};
+let DATA=null, FULL=[], brandColors={}, charts=[], activeBrands=new Set();
+let periodDays="all", customFrom=null, customTo=null;
 
-function metricKeys(history){
-  const keys = new Set();
-  for (const row of history){
-    for (const k of Object.keys(row)){
-      if (k === "date") continue;
-      if (typeof row[k] === "number" && !isNaN(row[k])) keys.add(k);
-    }
-  }
-  return [...keys];
+function colorFor(i){ return getComputedStyle(document.documentElement).getPropertyValue(`--c${(i%6)+1}`).trim(); }
+function rowTotal(values, bf){ let t=0,has=false; for(const ch of Object.keys(values)) for(const [b,v] of Object.entries(values[ch])){ if(bf&&!bf.has(b))continue; if(typeof v==="number"){t+=v;has=true;} } return has?t:null; }
+function brandTotalForDay(values,brand){ let t=0,has=false; for(const ch of Object.keys(values)){ const v=values[ch]?.[brand]; if(typeof v==="number"){t+=v;has=true;} } return has?t:null; }
+
+function windowed(){
+  if(customFrom&&customTo){ const a=customFrom<customTo?customFrom:customTo, b=customFrom<customTo?customTo:customFrom; return FULL.filter(r=>r.date>=a&&r.date<=b); }
+  if(periodDays==="all") return FULL;
+  return FULL.slice(-Number(periodDays));
 }
 
 function render(data){
-  const app = document.getElementById("app");
-  const history = (data.history || []).slice().sort((a,b)=>a.date.localeCompare(b.date));
-  if (data.title) { document.getElementById("title").textContent = data.title; document.title = data.title; }
-  if (data.updated) document.getElementById("updated").textContent = "atualizado: " + new Date(data.updated).toLocaleString("pt-BR");
+  DATA=data;
+  const app=document.getElementById("app");
+  if(data.title){document.getElementById("title").textContent=data.title.replace(/^Gestão de Ads\s*[—-]\s*/,"")||data.title;}
+  if(data.updated)document.getElementById("updated").textContent="atualizado: "+new Date(data.updated).toLocaleString("pt-BR");
 
-  if (!history.length){
-    app.innerHTML = `<div class="notice"><strong>Sem registros ainda.</strong> Assim que o n8n gravar a primeira leitura no <code>data.json</code>, os gráficos aparecem aqui.</div>`;
-    return;
+  FULL=(data.history||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));
+  if(!FULL.length){app.innerHTML=`<div class="notice"><strong>Sem registros ainda.</strong> Assim que o n8n gravar o <code>data.json</code>, os gráficos aparecem aqui.</div>`;return;}
+
+  const brands=data.brands||[], channels=data.channels||[];
+  brands.forEach((b,i)=>brandColors[b]=colorFor(i));
+  if(activeBrands.size===0) brands.forEach(b=>activeBrands.add(b));
+
+  setupControls();
+  const hist=windowed();
+  if(!hist.length){app.innerHTML=`<div class="notice"><strong>Nenhum dia no período selecionado.</strong> Ajuste o intervalo acima.</div>`;return;}
+
+  const last=hist[hist.length-1], prev=hist[hist.length-2];
+  document.getElementById("lastDate").textContent=fmtDateLong(last.date);
+  document.getElementById("span").textContent=`${hist.length} dias · ${shortDate(hist[0].date)}–${shortDate(last.date)}`;
+
+  const totalLast=rowTotal(last.values,activeBrands), totalPrev=prev?rowTotal(prev.values,activeBrands):null;
+  let heroDelta="";
+  if(totalPrev){const p=((totalLast-totalPrev)/Math.abs(totalPrev))*100;heroDelta=`${p>=0?"▲":"▼"} ${Math.abs(p).toFixed(1)}% vs ${shortDate(prev.date)}`;}
+  const acc=hist.reduce((s,r)=>s+(rowTotal(r.values,activeBrands)||0),0);
+
+  let html=`<div class="hero fade">
+    <div class="big"><div class="k">gasto no dia ${shortDate(last.date)}</div><div class="v">${fmtBRL(totalLast)}</div><div class="sub">${heroDelta} · período ${fmtBRL(acc)}</div></div>
+    <div class="chart"><canvas id="heroChart"></canvas></div>
+  </div>`;
+
+  html+=`<div class="kpis fade">`;
+  brands.forEach(b=>{
+    const accB=hist.reduce((s,r)=>s+(brandTotalForDay(r.values,b)||0),0);
+    const cur=brandTotalForDay(last.values,b), pv=prev?brandTotalForDay(prev.values,b):null;
+    let d=`<span class="delta flat">—</span>`;
+    if(pv){const p=((cur-pv)/Math.abs(pv))*100;const cls=p>0.05?"pos":p<-0.05?"neg":"flat";const a=p>0.05?"▲":p<-0.05?"▼":"■";d=`<span class="delta ${cls}">${a} ${Math.abs(p).toFixed(1)}% · ${fmtBRL(accB)} no período</span>`;}
+    else d=`<span class="delta flat">${fmtBRL(accB)} no período</span>`;
+    html+=`<div class="kpi"><div class="name"><span class="dot" style="background:${brandColors[b]}"></span>${b}</div><div class="value">${fmtBRL(cur)}</div>${d}</div>`;
+  });
+  html+=`</div>`;
+
+  html+=`<div class="section-label">por canal × marca</div>`;
+  html+=`<div class="filters">`+brands.map(b=>`<span class="chip ${activeBrands.has(b)?"active":""}" data-brand="${b}"><span class="dot" style="background:${brandColors[b]}"></span>${b}</span>`).join("")+`</div>`;
+  html+=`<div class="grid">`;
+  channels.forEach((ch,i)=>{
+    const accCh=hist.reduce((s,r)=>s+(r.values[ch]?rowTotal({x:r.values[ch]},activeBrands)||0:0),0);
+    html+=`<div class="card"><div class="head"><span class="title">${ch}</span><span class="latest">${fmtBRL(accCh)}</span></div><div class="chart-wrap"><canvas id="ch${i}"></canvas></div></div>`;
+  });
+  html+=`</div>`;
+  app.innerHTML=html;
+
+  drawCharts(hist,channels,brands);
+
+  document.querySelectorAll(".chip[data-brand]").forEach(c=>c.onclick=()=>{
+    const b=c.dataset.brand;
+    if(activeBrands.has(b)&&activeBrands.size>1)activeBrands.delete(b);else activeBrands.add(b);
+    render(DATA);
+  });
+}
+
+function setupControls(){
+  const box=document.getElementById("controls"); box.style.display="flex";
+  document.querySelectorAll(".chip[data-days]").forEach(c=>{
+    c.classList.toggle("active", !customFrom && !customTo && c.dataset.days===String(periodDays));
+    c.onclick=()=>{ periodDays=c.dataset.days; customFrom=customTo=null; document.getElementById("from").value=""; document.getElementById("to").value=""; render(DATA); };
+  });
+  const from=document.getElementById("from"), to=document.getElementById("to");
+  from.min=to.min=FULL[0].date; from.max=to.max=FULL[FULL.length-1].date;
+  from.onchange=()=>{customFrom=from.value||null; if(customFrom&&!to.value){to.value=FULL[FULL.length-1].date;customTo=to.value;} render(DATA);};
+  to.onchange=()=>{customTo=to.value||null; if(customTo&&!from.value){from.value=FULL[0].date;customFrom=from.value;} render(DATA);};
+  document.getElementById("clearRange").onclick=()=>{customFrom=customTo=null;from.value="";to.value="";render(DATA);};
+}
+
+function baseOpts(){return{responsive:true,maintainAspectRatio:false,
+  animation:window.matchMedia("(prefers-reduced-motion: reduce)").matches?false:{duration:400},
+  plugins:{legend:{display:false},tooltip:{backgroundColor:"#1C2522",titleFont:{family:"IBM Plex Mono",size:11},bodyFont:{family:"IBM Plex Mono",size:12},padding:10,callbacks:{label:c=>`${c.dataset.label}: ${fmtBRLfull(c.parsed.y)}`}}},
+  interaction:{mode:"index",intersect:false},
+  scales:{x:{grid:{display:false},ticks:{font:{family:"IBM Plex Mono",size:10},color:"#8A9189",maxRotation:0,autoSkipPadding:12}},
+          y:{grid:{color:"#E8E2D5"},border:{display:false},ticks:{font:{family:"IBM Plex Mono",size:10},color:"#8A9189",maxTicksLimit:5,callback:v=>fmtBRL(v)}}}};}
+
+function drawCharts(hist,channels,brands){
+  charts.forEach(c=>c.destroy()); charts=[];
+  const labels=hist.map(r=>shortDate(r.date));
+  const shown=brands.filter(b=>activeBrands.has(b));
+
+  const heroCtx=document.getElementById("heroChart");
+  if(heroCtx){
+    charts.push(new Chart(heroCtx,{type:"line",data:{labels,datasets:[{label:"Total",data:hist.map(r=>rowTotal(r.values,activeBrands)),borderColor:"#F3EFE6",borderWidth:2,tension:.3,pointRadius:0,fill:true,
+      backgroundColor:c=>{const{ctx,chartArea}=c.chart;if(!chartArea)return"transparent";const g=ctx.createLinearGradient(0,chartArea.top,0,chartArea.bottom);g.addColorStop(0,"rgba(243,239,230,.22)");g.addColorStop(1,"rgba(243,239,230,0)");return g;},spanGaps:true}]},
+      options:{...baseOpts(),plugins:{legend:{display:false},tooltip:{backgroundColor:"#FBF8F1",titleColor:"#1C2522",bodyColor:"#1C2522",titleFont:{family:"IBM Plex Mono",size:11},bodyFont:{family:"IBM Plex Mono",size:12},padding:10,callbacks:{label:c=>fmtBRLfull(c.parsed.y)}}},
+        scales:{x:{grid:{display:false},ticks:{font:{family:"IBM Plex Mono",size:10},color:"#9DA8A0",maxRotation:0,autoSkipPadding:12}},y:{grid:{color:"rgba(255,255,255,.08)"},border:{display:false},ticks:{font:{family:"IBM Plex Mono",size:10},color:"#9DA8A0",maxTicksLimit:4,callback:v=>fmtBRL(v)}}}}}));
   }
 
-  const keys = metricKeys(history);
-  const last = history[history.length-1];
-  const prev = history[history.length-2];
-  document.getElementById("lastDate").textContent = fmtDateLong(last.date);
-  document.getElementById("span").textContent = `${history.length} registro${history.length>1?"s":""} · desde ${fmtDateLong(history[0].date)}`;
-
-  let html = `<div class="section-label">leitura atual</div><div class="readings">`;
-  keys.forEach(k=>{
-    const cur = last[k];
-    let deltaHtml = `<span class="delta flat">—</span>`;
-    if (prev && typeof prev[k] === "number" && prev[k] !== 0){
-      const pct = ((cur - prev[k]) / Math.abs(prev[k])) * 100;
-      const cls = pct > 0.05 ? "pos" : pct < -0.05 ? "neg" : "flat";
-      const arrow = pct > 0.05 ? "▲" : pct < -0.05 ? "▼" : "■";
-      deltaHtml = `<span class="delta ${cls}">${arrow} ${fmtNum(Math.abs(pct))}%</span>`;
-    }
-    html += `<div class="reading"><div class="name" title="${k}">${k}</div><div class="value">${fmtNum(cur)}</div>${deltaHtml}</div>`;
-  });
-  html += `</div>`;
-
-  html += `<div class="section-label">histórico</div><div class="grid">`;
-  keys.forEach((k,i)=>{
-    html += `<div class="card"><div class="head"><span class="title">${k}</span><span class="latest">${fmtNum(last[k])}</span></div><div class="chart-wrap"><canvas id="c${i}"></canvas></div></div>`;
-  });
-  html += `</div>`;
-
-  if (data.insight){
-    html += `<div class="insight"><div class="tag">leitura da IA</div><p>${data.insight}</p></div>`;
-  }
-
-  app.innerHTML = html;
-
-  const labels = history.map(r=>{
-    const [,m,d] = r.date.split("-");
-    return `${d}/${m}`;
-  });
-  keys.forEach((k,i)=>{
-    const color = PALETTE[i % PALETTE.length];
-    const ctx = document.getElementById("c"+i);
-    new Chart(ctx,{
-      type:"line",
-      data:{labels,datasets:[{
-        data:history.map(r=>typeof r[k]==="number"?r[k]:null),
-        borderColor:color,
-        borderWidth:2,
-        tension:.3,
-        pointRadius:history.length>20?0:3,
-        pointBackgroundColor:color,
-        fill:true,
-        backgroundColor:(c)=>{
-          const {ctx,chartArea}=c.chart; if(!chartArea) return "transparent";
-          const g=ctx.createLinearGradient(0,chartArea.top,0,chartArea.bottom);
-          g.addColorStop(0,color+"26"); g.addColorStop(1,color+"00"); return g;
-        },
-        spanGaps:true
-      }]},
-      options:{
-        responsive:true, maintainAspectRatio:false,
-        animation: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? false : {duration:600},
-        plugins:{legend:{display:false},tooltip:{
-          backgroundColor:"#1C2522",titleFont:{family:"IBM Plex Mono",size:11},
-          bodyFont:{family:"IBM Plex Mono",size:13},padding:10,displayColors:false,
-          callbacks:{label:(it)=>fmtNum(it.parsed.y)}
-        }},
-        scales:{
-          x:{grid:{display:false},ticks:{font:{family:"IBM Plex Mono",size:10},color:"#8A9189",maxRotation:0,autoSkipPadding:14}},
-          y:{grid:{color:"#E8E2D5"},border:{display:false},ticks:{font:{family:"IBM Plex Mono",size:10},color:"#8A9189",maxTicksLimit:5,callback:v=>fmtNum(v)}}
-        }
-      }
-    });
+  channels.forEach((ch,i)=>{
+    const ctx=document.getElementById("ch"+i); if(!ctx)return;
+    const datasets=shown.map(b=>({label:b,data:hist.map(r=>{const v=r.values[ch]?.[b];return typeof v==="number"?v:null;}),
+      borderColor:brandColors[b],backgroundColor:brandColors[b],borderWidth:2,tension:.3,pointRadius:hist.length>20?0:2.5,spanGaps:true,fill:false}));
+    charts.push(new Chart(ctx,{type:"line",data:{labels,datasets},options:baseOpts()}));
   });
 }
 
 (async function(){
   try{
-    const res = await fetch("./data.json", {cache:"no-store"});
-    if(!res.ok) throw new Error("no file");
+    const res=await fetch("./data.json",{cache:"no-store"});
+    if(!res.ok)throw new Error("no file");
     render(await res.json());
-    document.getElementById("source").textContent = "fonte: planilha → n8n → data.json";
+    document.getElementById("source").textContent="fonte: planilha → n8n → data.json";
   }catch(e){
     render(SAMPLE);
-    document.getElementById("source").textContent = "exibindo dados de exemplo (data.json não encontrado)";
+    document.getElementById("source").textContent="exibindo dados de exemplo (data.json não encontrado)";
   }
 })();
 </script>
